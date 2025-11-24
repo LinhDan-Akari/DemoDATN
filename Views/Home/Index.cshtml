@@ -1,0 +1,616 @@
+@{
+    ViewData["Title"] = "OCR Vision – Text Recognition System";
+}
+
+@* Custom CSS for this page (optional, can be moved to site.css) *@
+<style>
+    .hero-section {
+        background: linear-gradient(rgba(0, 71, 171, 0.7), rgba(0, 71, 171, 0.7)), url('/img/ocr_background.jpg') no-repeat center center;
+        background-size: cover;
+        color: white;
+        padding: 80px 0;
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+
+    .hero-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.3); /* Dark overlay */
+    }
+
+    .hero-content, .hero-upload {
+        z-index: 1;
+        position: relative;
+    }
+
+    .pipeline-icon {
+        font-size: 3rem;
+        color: #007bff;
+        margin-bottom: 15px;
+    }
+
+    .card-dataset {
+        transition: transform 0.2s;
+    }
+
+    .card-dataset:hover {
+        transform: translateY(-5px);
+    }
+
+    .team-avatar {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #007bff;
+    }
+
+    .navbar-brand {
+        font-weight: bold;
+        font-size: 1.5rem;
+    }
+</style>
+
+@* --- Header (This structure assumes it might be integrated into _Layout.cshtml later) --- *@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="#">OCR Vision – Text Recognition System</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#home">Trang chủ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#about">Giới thiệu</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#demo">Demo nhận diện</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#dataset">Bộ dữ liệu</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#algorithms">Thuật toán & mô hình</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#team">Nhóm thực hiện</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#contact">Liên hệ</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+@* --- Banner chính (Hero Section) --- *@
+<section id="home" class="hero-section text-center d-flex align-items-center" style="margin-top: 56px;"> @* Adjusted margin-top for fixed navbar *@
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7 text-start hero-content">
+                <h1 class="display-3 fw-bold mb-4">HỆ THỐNG NHẬN DIỆN VĂN BẢN TRÊN ẢNH</h1>
+                <p class="lead mb-4">
+                    <strong class="text-warning">Optical Character Recognition – OCR</strong>
+                </p>
+                <p class="fs-5 mb-5">
+                    Ứng dụng Deep Learning (CRNN, Attention Models) để phát hiện và chuyển đổi văn bản trên ảnh sang dạng số hóa một cách hiệu quả và chính xác.
+                </p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                    <a href="#demo" class="btn btn-warning btn-lg px-4 me-md-2 fw-bold">
+                        <i class="bi bi-play-circle-fill"></i> Dùng thử ngay
+                    </a>
+                    <a href="#algorithms" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-cpu-fill"></i> Xem mô hình
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 hero-upload">
+                <div class="card bg-white text-dark shadow-lg border-primary">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-3 text-primary"><i class="bi bi-cloud-arrow-up-fill"></i> Upload ảnh để nhận diện</h4>
+                        <div class="border border-2 border-dashed rounded p-5 mb-3 text-center d-flex flex-column align-items-center justify-content-center" style="min-height: 200px;">
+                            <i class="bi bi-image-fill text-muted display-4 mb-3"></i>
+                            <p class="text-muted mb-0">Kéo & Thả ảnh vào đây</p>
+                            <p class="text-muted">hoặc</p>
+                            <input type="file" id="imageUploadHero" class="d-none" accept="image/*" />
+                            <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('imageUploadHero').click();">
+                                <i class="bi bi-folder-fill"></i> Chọn ảnh
+                            </button>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-search"></i> Nhận diện
+                        </button>
+                        <div id="heroResult" class="mt-3 card card-body bg-light text-start" style="display:none;">
+                            <h6 class="text-primary">Kết quả nhận diện:</h6>
+                            <pre class="mb-0 small text-break" id="heroResultText"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* --- Giới thiệu đề tài (About Project) --- *@
+<section id="about" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5 display-4 fw-bold text-primary">
+            <i class="bi bi-info-circle-fill me-3"></i>Giới thiệu đề tài
+        </h2>
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-primary">
+                    <div class="card-body">
+                        <div class="text-primary mb-3"><i class="bi bi-flag-fill pipeline-icon"></i></div>
+                        <h5 class="card-title fw-bold">Mục tiêu</h5>
+                        <ul class="list-unstyled text-start small">
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Nhận diện văn bản trên ảnh</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Xây dựng mô hình Deep Learning OCR</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Tích hợp tiền xử lý – phát hiện – nhận diện – chuyển đổi text</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Triển khai trên Web/Desktop</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-success">
+                    <div class="card-body">
+                        <div class="text-success mb-3"><i class="bi bi-gear-fill pipeline-icon"></i></div>
+                        <h5 class="card-title fw-bold">Kỹ thuật sử dụng</h5>
+                        <ul class="list-unstyled text-start small">
+                            <li><i class="bi bi-code-square text-info me-2"></i>OpenCV (Xử lý ảnh)</li>
+                            <li><i class="bi bi-code-square text-info me-2"></i>PyTorch / TensorFlow (Framework DL)</li>
+                            <li><i class="bi bi-code-square text-info me-2"></i>CRNN / CNN-LSTM (Kiến trúc mô hình)</li>
+                            <li><i class="bi bi-code-square text-info me-2"></i>Attention OCR (Cơ chế Attention)</li>
+                            <li><i class="bi bi-code-square text-info me-2"></i>Tesseract (Baseline)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-warning">
+                    <div class="card-body">
+                        <div class="text-warning mb-3"><i class="bi bi-lightbulb-fill pipeline-icon"></i></div>
+                        <h5 class="card-title fw-bold">Ứng dụng thực tế</h5>
+                        <ul class="list-unstyled text-start small">
+                            <li><i class="bi bi-arrow-right-circle-fill text-dark me-2"></i>Quét hóa đơn tự động</li>
+                            <li><i class="bi bi-arrow-right-circle-fill text-dark me-2"></i>Số hóa chứng từ, tài liệu</li>
+                            <li><i class="bi bi-arrow-right-circle-fill text-dark me-2"></i>Dịch thuật văn bản từ ảnh</li>
+                            <li><i class="bi bi-arrow-right-circle-fill text-dark me-2"></i>Nhận dạng biển số xe, bảng hiệu</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* --- Luồng xử lý hệ thống (System Pipeline) --- *@
+<section id="pipeline" class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 display-4 fw-bold text-primary">
+            <i class="bi bi-diagram-3-fill me-3"></i>Luồng xử lý hệ thống
+        </h2>
+        <div class="row text-center align-items-center">
+            <div class="col-md-2 offset-md-1">
+                <div class="p-3">
+                    <i class="bi bi-upload pipeline-icon text-primary"></i>
+                    <p class="fw-bold">1. Upload ảnh</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <i class="bi bi-arrow-right-circle-fill text-secondary d-none d-md-inline-block" style="font-size: 2rem;"></i>
+                <div class="p-3">
+                    <i class="bi bi-sliders pipeline-icon text-info"></i>
+                    <p class="fw-bold">2. Tiền xử lý ảnh</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <i class="bi bi-arrow-right-circle-fill text-secondary d-none d-md-inline-block" style="font-size: 2rem;"></i>
+                <div class="p-3">
+                    <i class="bi bi-cursor-fill pipeline-icon text-success"></i>
+                    <p class="fw-bold">3. Phát hiện văn bản</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <i class="bi bi-arrow-right-circle-fill text-secondary d-none d-md-inline-block" style="font-size: 2rem;"></i>
+                <div class="p-3">
+                    <i class="bi bi-view-list pipeline-icon text-warning"></i>
+                    <p class="fw-bold">4. Nhận diện OCR</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <i class="bi bi-arrow-right-circle-fill text-secondary d-none d-md-inline-block" style="font-size: 2rem;"></i>
+                <div class="p-3">
+                    <i class="bi bi-translate pipeline-icon text-danger"></i>
+                    <p class="fw-bold">5. Xuất text & dịch</p>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            @* Placeholder for a pipeline illustration image *@
+            <img src="/img/pipeline_illustration.png" alt="OCR System Pipeline Illustration" class="img-fluid rounded shadow" style="max-height: 350px; display: none;"> @* Hidden by default, uncomment to show if image exists *@
+            <small class="text-muted d-block mt-2"><i>(Hình ảnh minh họa luồng xử lý của hệ thống OCR)</i></small>
+        </div>
+    </div>
+</section>
+
+@* --- Bộ dữ liệu sử dụng (Dataset Section) --- *@
+<section id="dataset" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5 display-4 fw-bold text-primary">
+            <i class="bi bi-database-fill me-3"></i>Bộ dữ liệu sử dụng
+        </h2>
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm card-dataset">
+                    <img src="/img/dataset_icdar2013.jpg" class="card-img-top" alt="ICDAR 2013 Sample" style="height: 180px; object-fit: cover; display: none;"> @* Placeholder image *@
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">ICDAR 2013</h5>
+                        <p class="card-text small">Bộ dữ liệu phổ biến cho nhận diện văn bản trong ảnh tự nhiên.</p>
+                        <p class="card-text"><strong>Kích thước:</strong> ~230 hình ảnh huấn luyện, ~230 hình ảnh kiểm tra.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm card-dataset">
+                    <img src="/img/dataset_icdar2015.jpg" class="card-img-top" alt="ICDAR 2015 Sample" style="height: 180px; object-fit: cover; display: none;"> @* Placeholder image *@
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">ICDAR 2015</h5>
+                        <p class="card-text small">Tập trung vào văn bản trong ảnh "Born-Digital" (chụp bằng điện thoại).</p>
+                        <p class="card-text"><strong>Kích thước:</strong> ~1000 hình ảnh huấn luyện, ~500 hình ảnh kiểm tra.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm card-dataset">
+                    <img src="/img/dataset_cocotext.jpg" class="card-img-top" alt="COCO-Text Sample" style="height: 180px; object-fit: cover; display: none;"> @* Placeholder image *@
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">COCO-Text</h5>
+                        <p class="card-text small">Bộ dữ liệu lớn với nhiều thể loại văn bản trong môi trường phức tạp.</p>
+                        <p class="card-text"><strong>Kích thước:</strong> ~63k hình ảnh, ~173k từ.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm card-dataset">
+                    <img src="/img/dataset_iiit5k.jpg" class="card-img-top" alt="IIIT 5K Sample" style="height: 180px; object-fit: cover; display: none;"> @* Placeholder image *@
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">IIIT 5K-Word</h5>
+                        <p class="card-text small">Tập trung vào nhận diện từ cấp độ ảnh với độ khó cao.</p>
+                        <p class="card-text"><strong>Kích thước:</strong> ~5000 hình ảnh từ.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm card-dataset">
+                    <img src="/img/dataset_svt.jpg" class="card-img-top" alt="SVT Sample" style="height: 180px; object-fit: cover; display: none;"> @* Placeholder image *@
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">SVT (Street View Text)</h5>
+                        <p class="card-text small">Dữ liệu từ ảnh chụp đường phố, thường có nhiễu và biến dạng.</p>
+                        <p class="card-text"><strong>Kích thước:</strong> ~350 hình ảnh.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm card-dataset">
+                    <img src="/img/dataset_icdar2019.jpg" class="card-img-top" alt="ICDAR 2019 Sample" style="height: 180px; object-fit: cover; display: none;"> @* Placeholder image *@
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">ICDAR 2019</h5>
+                        <p class="card-text small">Phiên bản mới hơn với nhiều thử thách về văn bản đa ngôn ngữ và phong cách.</p>
+                        <p class="card-text"><strong>Kích thước:</strong> Đa dạng tùy task (tách vùng, nhận diện).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* --- Demo (Interactive Section) --- *@
+<section id="demo" class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 display-4 fw-bold text-primary">
+            <i class="bi bi-play-btn-fill me-3"></i>Demo nhận diện văn bản
+        </h2>
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow-sm h-100 border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-image me-2"></i>Upload ảnh của bạn</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="border border-2 border-dashed rounded p-5 mb-3 text-center d-flex flex-column align-items-center justify-content-center" style="min-height: 250px;">
+                            <i class="bi bi-cloud-arrow-up display-3 text-muted mb-3"></i>
+                            <p class="text-muted mb-0">Kéo & Thả hoặc</p>
+                            <input type="file" id="imageUploadDemo" class="d-none" accept="image/*" />
+                            <button type="button" class="btn btn-outline-primary mt-2" onclick="document.getElementById('imageUploadDemo').click();">
+                                <i class="bi bi-folder-fill"></i> Chọn ảnh từ máy tính
+                            </button>
+                        </div>
+                        <img id="previewImage" src="#" alt="Image Preview" class="img-fluid rounded shadow-sm mt-3" style="display:none; max-height: 300px; object-fit: contain;">
+                        <button type="button" class="btn btn-primary btn-lg w-100 mt-4">
+                            <i class="bi bi-search"></i> Thực hiện nhận diện
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow-sm h-100 border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Kết quả nhận diện</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6 class="text-success">Ảnh với Bounding Boxes:</h6>
+                            @* Placeholder for processed image with bounding boxes *@
+                            <img id="resultImage" src="/img/result_with_boxes.png" alt="Processed Image" class="img-fluid rounded shadow-sm" style="max-height: 250px; object-fit: contain; display: none;">
+                            <div class="alert alert-info mt-3" id="noResultInfo" role="alert">
+                                <i class="bi bi-exclamation-circle-fill me-2"></i>Kết quả sẽ hiển thị ở đây sau khi nhận diện.
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <h6 class="text-success">Văn bản được nhận diện:</h6>
+                            <textarea id="recognizedText" class="form-control" rows="8" placeholder="Văn bản được nhận diện sẽ xuất hiện ở đây..." readonly></textarea>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-outline-secondary me-2" onclick="copyTextToClipboard('recognizedText')">
+                                <i class="bi bi-clipboard"></i> Copy Text
+                            </button>
+                            <button type="button" class="btn btn-outline-info">
+                                <i class="bi bi-translate"></i> Dịch sang tiếng Việt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* --- Thuật toán – Mô hình đã triển khai --- *@
+<section id="algorithms" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5 display-4 fw-bold text-primary">
+            <i class="bi bi-cpu-fill me-3"></i>Thuật toán & Mô hình đã triển khai
+        </h2>
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>CRNN – Convolutional Recurrent Neural Network</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-arrow-right-short text-primary me-2"></i><strong>CNN Trích đặc trưng:</strong> Sử dụng các lớp Convolutional Neural Network để tự động học và trích xuất các đặc trưng hình ảnh quan trọng từ ảnh đầu vào.</li>
+                            <li><i class="bi bi-arrow-right-short text-primary me-2"></i><strong>BiLSTM xử lý chuỗi:</strong> Lớp Bidirectional Long Short-Term Memory (BiLSTM) giúp xử lý các đặc trưng theo trình tự, nắm bắt mối quan hệ ngữ cảnh giữa các ký tự.</li>
+                            <li><i class="bi bi-arrow-right-short text-primary me-2"></i><strong>CTC Loss:</strong> Connectionist Temporal Classification (CTC) được sử dụng làm hàm mất mát, cho phép huấn luyện mô hình nhận diện văn bản mà không cần căn chỉnh (alignment) từng ký tự.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-info">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-eye-fill me-2"></i>Attention-based OCR</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-arrow-right-short text-info me-2"></i><strong>Encoder-Decoder:</strong> Kiến trúc này bao gồm một Encoder để mã hóa thông tin từ ảnh và một Decoder với cơ chế Attention để giải mã thành chuỗi ký tự.</li>
+                            <li><i class="bi bi-arrow-right-short text-info me-2"></i><strong>Sequence Generation:</strong> Mô hình tạo ra chuỗi ký tự đầu ra từng bước, mỗi bước tập trung (attend) vào một phần cụ thể của ảnh đầu vào.</li>
+                            <li><i class="bi bi-arrow-right-short text-info me-2"></i><strong>Độ chính xác cao:</strong> Cơ chế Attention giúp cải thiện đáng kể độ chính xác nhận diện, đặc biệt với văn bản dài hoặc biến dạng.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="bi bi-brightness-high-fill me-2"></i>Preprocessing (Tiền xử lý ảnh)</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-arrow-right-short text-warning me-2"></i><strong>Grayscale:</strong> Chuyển đổi ảnh màu sang ảnh xám để giảm nhiễu và tập trung vào thông tin cường độ sáng.</li>
+                            <li><i class="bi bi-arrow-right-short text-warning me-2"></i><strong>Thresholding:</strong> Chuyển ảnh xám sang ảnh nhị phân (đen trắng) để làm nổi bật văn bản.</li>
+                            <li><i class="bi bi-arrow-right-short text-warning me-2"></i><strong>Morphology:</strong> Các phép toán hình thái học (dilation, erosion, opening, closing) để làm mịn các đường biên của ký tự và loại bỏ nhiễu.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-bar-chart-fill me-2"></i>So sánh mô hình</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-arrow-right-short text-success me-2"></i><strong>Accuracy:</strong> Tỷ lệ nhận diện đúng ký tự/từ.</li>
+                            <li><i class="bi bi-arrow-right-short text-success me-2"></i><strong>F1-Score:</strong> Đánh giá cân bằng giữa Precision và Recall.</li>
+                            <li><i class="bi bi-arrow-right-short text-success me-2"></i><strong>Thời gian xử lý:</strong> Hiệu năng của mô hình trên các phần cứng khác nhau.</li>
+                        </ul>
+                        @* Placeholder for a small bar chart illustrating comparison results *@
+                        <div class="mt-3 bg-light p-3 rounded text-center" style="min-height: 100px; display: none;">
+                            <p class="text-muted mb-0"><i>(Biểu đồ minh họa so sánh các chỉ số)</i></p>
+                            @* Example of an SVG placeholder chart: *@
+                            <svg width="100%" height="80" aria-labelledby="title desc" role="img">
+                                <title id="title">Bar chart for model comparison</title>
+                                <desc id="desc">A bar chart showing hypothetical accuracy, F1-score, and processing time for different models.</desc>
+                                <rect x="10%" y="20" width="15%" height="50" fill="#007bff" />
+                                <rect x="30%" y="30" width="15%" height="40" fill="#28a745" />
+                                <rect x="50%" y="40" width="15%" height="30" fill="#ffc107" />
+                                <text x="15%" y="15" fill="#007bff" font-size="12px">Acc</text>
+                                <text x="35%" y="25" fill="#28a745" font-size="12px">F1</text>
+                                <text x="55%" y="35" fill="#ffc107" font-size="12px">Time</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* --- Thông tin nhóm thực hiện --- *@
+<section id="team" class="py-5 bg-white">
+    <div class="container">
+        <h2 class="text-center mb-5 display-4 fw-bold text-primary">
+            <i class="bi bi-people-fill me-3"></i>Thông tin nhóm thực hiện
+        </h2>
+        <div class="row justify-content-center">
+            <div class="col-md-8 mb-4">
+                <div class="card shadow-sm border-info">
+                    <div class="card-header bg-info text-white text-center">
+                        <h5 class="mb-0"><i class="bi bi-person-circle me-2"></i>Giảng viên hướng dẫn</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="https://via.placeholder.com/100/007bff/ffffff?text=GVHD" alt="Ảnh giảng viên" class="team-avatar mb-3">
+                        <h5 class="card-title fw-bold">Nguyễn Thị Định</h5>
+                        <p class="card-text">
+                            <i class="bi bi-envelope-fill me-2"></i><a href="mailto:dinhnt@huit.edu.vn" class="text-decoration-none">dinhnt@huit.edu.vn</a>
+                        </p>
+                        <p class="card-text">
+                            <i class="bi bi-phone-fill me-2"></i>0989758412
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-success">
+                    <div class="card-body text-center">
+                        <img src="https://via.placeholder.com/100/28a745/ffffff?text=SV1" alt="Ảnh Phạm Nguyễn Linh Đan" class="team-avatar mb-3">
+                        <h5 class="card-title fw-bold">Phạm Nguyễn Linh Đan</h5>
+                        <p class="card-text">MSSV: 2001220852</p>
+                        <p class="card-text">Lớp: 13DHTH07</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-success">
+                    <div class="card-body text-center">
+                        <img src="https://via.placeholder.com/100/28a745/ffffff?text=SV2" alt="Ảnh Lê Thị Trúc Anh" class="team-avatar mb-3">
+                        <h5 class="card-title fw-bold">Lê Thị Trúc Anh</h5>
+                        <p class="card-text">MSSV: 2001220204</p>
+                        <p class="card-text">Lớp: 13DHTH07</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-success">
+                    <div class="card-body text-center">
+                        <img src="https://via.placeholder.com/100/28a745/ffffff?text=SV3" alt="Ảnh Ngô Ngọc Hân" class="team-avatar mb-3">
+                        <h5 class="card-title fw-bold">Ngô Ngọc Hân</h5>
+                        <p class="card-text">MSSV: 2001221273</p>
+                        <p class="card-text">Lớp: 13DHTH08</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* --- Liên hệ (Contact Section - Simple Footer) --- *@
+<footer id="contact" class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+        <p class="mb-0">&copy; 2025 OCR Vision – Text Recognition System. All rights reserved.</p>
+        <p class="mb-0">
+            <i class="bi bi-geo-alt-fill me-2"></i>Địa chỉ: Khoa Khoa học dữ liệu, Trường Đại học Công nghiệp Thực phẩm TP.HCM
+        </p>
+    </div>
+</footer>
+
+@section Scripts {
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Image preview for Hero section
+        const imageUploadHero = document.getElementById('imageUploadHero');
+        if (imageUploadHero) {
+            imageUploadHero.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // For simplicity, just display the file name or a success message in the hero section
+                        // In a real app, you'd send this to a server for OCR
+                        document.getElementById('heroResultText').innerText = `Ảnh "${file.name}" đã sẵn sàng nhận diện.`;
+                        document.getElementById('heroResult').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Image preview for Demo section
+        const imageUploadDemo = document.getElementById('imageUploadDemo');
+        const previewImage = document.getElementById('previewImage');
+        const noResultInfo = document.getElementById('noResultInfo');
+        const resultImage = document.getElementById('resultImage');
+        const recognizedText = document.getElementById('recognizedText');
+
+        if (imageUploadDemo && previewImage) {
+            imageUploadDemo.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                        previewImage.style.display = 'block';
+                        noResultInfo.style.display = 'none'; // Hide initial info
+                        resultImage.style.display = 'none'; // Clear previous result image
+                        recognizedText.value = ''; // Clear previous text
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Dummy function for Copy Text
+        function copyTextToClipboard(elementId) {
+            const textElement = document.getElementById(elementId);
+            if (textElement && textElement.value) {
+                navigator.clipboard.writeText(textElement.value)
+                    .then(() => {
+                        alert('Đã sao chép văn bản!');
+                    })
+                    .catch(err => {
+                        console.error('Không thể sao chép văn bản: ', err);
+                        alert('Không thể sao chép văn bản.');
+                    });
+            } else {
+                alert('Không có văn bản để sao chép.');
+            }
+        }
+
+        // Example of how the recognize button might work (server-side interaction needed for real functionality)
+        document.querySelector('#demo .btn-lg.w-100').addEventListener('click', function() {
+            // Simulate OCR process
+            if (previewImage.style.display === 'block') {
+                recognizedText.value = "Đây là văn bản được nhận diện từ ảnh của bạn. Ví dụ: 'Hello World! This is an OCR demo.'";
+                resultImage.src = previewImage.src; // For demo, use the uploaded image as result
+                resultImage.style.display = 'block';
+                noResultInfo.style.display = 'none';
+            } else {
+                alert('Vui lòng chọn ảnh để nhận diện.');
+            }
+        });
+    </script>
+}
